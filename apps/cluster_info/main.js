@@ -25,16 +25,16 @@ const W = 1600, H = 520;
 const GO = '#2fd27a';
 const IDLE_KW = 0.3;
 const VALUES = {
-    battery: { label: 'BATT', what: 'battery temperature' },
-    oil: { label: 'OIL', what: 'engine oil temperature' },
-    coolant: { label: 'COOL', what: 'coolant temperature' },
-    soc: { label: 'SOC', what: 'battery charge (%)' },
+    battery: { label: '电池', what: 'battery temperature' },
+    oil: { label: '机油', what: 'engine oil temperature' },
+    coolant: { label: '冷却液', what: 'coolant temperature' },
+    soc: { label: '电量', what: 'battery charge (%)' },
     // the engine, from the car's own signals (no diagnostics): boost (the sport display's), speed, torque
-    boost: { label: 'BOOST', what: 'boost pressure', engine: true },
-    rpm: { label: 'RPM', what: 'engine speed', engine: true },
-    torque: { label: 'NM', what: 'engine torque', engine: true },
+    boost: { label: '增压', what: 'boost pressure', engine: true },
+    rpm: { label: '转速', what: 'engine speed', engine: true },
+    torque: { label: '扭矩', what: 'engine torque', engine: true },
     // following distance to the car ahead, from the car's radar / camera (headway.js): seconds at speed, else ft / m
-    headway: { label: 'GAP', what: 'following distance' },
+    headway: { label: '车距', what: 'following distance' },
 };
 
 mgu.run({
@@ -165,14 +165,14 @@ mgu.run({
                 const metric = settings.get('tempUnit') === 'c';
                 if (name === 'boost') {
                     if (!G.isNum(live.boost) || Date.now() - (live.boostT || 0) > 5000) return null;
-                    return { text: metric ? live.boost.toFixed(2) : (live.boost * 14.5038).toFixed(1), label: metric ? 'BOOST bar' : 'BOOST psi', src: 'car signal (sport display)' };
+                    return { text: metric ? live.boost.toFixed(2) : (live.boost * 14.5038).toFixed(1), label: metric ? '增压 bar' : '增压 psi', src: 'car signal (sport display)' };
                 }
                 if (name === 'rpm') return G.isNum(d.rpm) && !d.demo ? { text: String(Math.round(d.rpm / 50) * 50), src: 'car signal' } : null;
                 if (name === 'torque') {
                     if (!G.isNum(d.torque) || d.demo) return null;
                     // Settings > Torque unit: Nm, or kgm (to a tenth)
                     return settings.get('torqueUnit') === 'kgm'
-                        ? { text: (d.torque / 9.80665).toFixed(1), label: 'KGM', src: 'car signal' }
+                        ? { text: (d.torque / 9.80665).toFixed(1), label: '扭矩 kgm', src: 'car signal' }
                         : { text: String(Math.round(d.torque)), src: 'car signal' };
                 }
             }

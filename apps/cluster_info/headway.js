@@ -78,12 +78,12 @@ function createHeadway(opts) {
  * label so the number fits its column; level 'crit' under 1.0 s, 'warn' under 1.5 s; '---' with nobody ahead.
  */
 function headwayItem(h, imperial) {
-    if (!h) return { text: '---', label: 'GAP' };
+    if (!h) return { text: '---', label: '车距' };
     if (h.sec !== null && h.sec !== undefined) {
-        return { text: h.sec.toFixed(1), label: 'GAP s', level: h.sec < 1.0 ? 'crit' : h.sec < 1.5 ? 'warn' : undefined };
+        return { text: h.sec.toFixed(1), label: '车距 秒', level: h.sec < 1.0 ? 'crit' : h.sec < 1.5 ? 'warn' : undefined };
     }
-    if (imperial) return { text: String(Math.round(h.gapM * 3.28084)), label: 'GAP ft' };
-    return { text: h.gapM < 10 ? h.gapM.toFixed(1) : String(Math.round(h.gapM)), label: 'GAP m' };
+    if (imperial) return { text: String(Math.round(h.gapM * 3.28084)), label: '车距 英尺' };
+    return { text: h.gapM < 10 ? h.gapM.toFixed(1) : String(Math.round(h.gapM)), label: '车距 米' };
 }
 
 /**
