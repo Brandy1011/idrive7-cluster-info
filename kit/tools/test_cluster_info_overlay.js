@@ -49,6 +49,16 @@ check('badge inside the map, bottom and top', () => {
     assert.deepStrictEqual(badgeRect(mapRect('map', 0), 'bottom', 'map'), { x: 440, y: 376, w: 208, h: 72, ph: 72 });   // 1.3x, near the map's bottom (below the car's arrow, above the dimmed edge)
     assert.deepStrictEqual(badgeRect(mapRect('hud', 0), 'bottom', 'hud'), { x: 449, y: 276, w: 172, h: 60, ph: 60 });   // the HUD's, at the map's right edge
 });
+check('badge offset (panelX/panelY): 0 unchanged, moves by the offset, held inside the scene', () => {
+    const r = mapRect('panel', 0), b0 = badgeRect(r, 'bottom', 'panel', 2, true);
+    assert.deepStrictEqual(badgeRect(r, 'bottom', 'panel', 2, true, false, { x: 0, y: 0 }), b0);
+    const b = badgeRect(r, 'bottom', 'panel', 2, true, false, { x: -200, y: -100 });
+    assert.strictEqual(b.x, b0.x - 200); assert.strictEqual(b.y, b0.y - 100);
+    const edge = badgeRect(r, 'bottom', 'panel', 2, true, false, { x: 5000, y: 5000 });
+    assert.strictEqual(edge.x + edge.w, 1920); assert.strictEqual(edge.y + edge.h, 720);
+    const edge2 = badgeRect(r, 'top', 'panel', 2, true, false, { x: -5000, y: -5000 });
+    assert.strictEqual(edge2.x, 0); assert.strictEqual(edge2.y, 0);
+});
 
 /* ---------- drawing and diffs ---------- */
 const pw = (kw) => ({ kw, text: kw == null ? '--' : (kw < -0.3 ? '-' : '') + Math.abs(kw).toFixed(Math.abs(kw) < 10 ? 1 : 0), col: kw < -0.3 ? '#2fd27a' : theme.text });

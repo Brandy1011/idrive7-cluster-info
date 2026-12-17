@@ -103,9 +103,9 @@ const check = (name, fn) => { fn(); ok++; console.log('ok   ' + name); };
     check('four items on the panel: kW, BATT, OIL and the following distance (too close: in the warning red)', () => {
         const t = themes.theme('m_tricolour');
         const gap = drawn.filter((d) => d.str === '0.9');
-        assert(drawn.some((d) => d.str === 'GAP s') && gap.length, drawn.map((d) => d.str).join(' | '));
+        assert(drawn.some((d) => d.str === '车距 秒') && gap.length, drawn.map((d) => d.str).join(' | '));
         assert(gap.every((d) => d.col === t.crit), JSON.stringify(gap));
-        assert(drawn.some((d) => /GAP s 0\.9 from car radar/.test(d.str)), 'the page\'s Values line');
+        assert(drawn.some((d) => /车距 秒 0\.9 from car radar/.test(d.str)), 'the page\'s Values line');
     });
 
     // the panel goes: the provider stops and removes its file
@@ -128,15 +128,15 @@ const check = (name, fn) => { fn(); ok++; console.log('ok   ' + name); };
     check('following distance: seconds at speed, ft / m when slow, nobody ahead, stale, the coarse message', () => {
         let t = 1e6;
         const h = HW.createHeadway({ now: () => t });
-        assert.deepStrictEqual(HW.headwayItem(h.now(80), true), { text: '---', label: 'GAP' });
+        assert.deepStrictEqual(HW.headwayItem(h.now(80), true), { text: '---', label: '车距' });
         h.coarse({ statusMeasurementVehicleDrivingAhead: 'ELEMENT_GEMESSEN', gapVehicleDrivingAhead: 40 });
-        assert.deepStrictEqual(HW.headwayItem(h.now(72), true), { text: '2.0', label: 'GAP s', level: undefined });
+        assert.deepStrictEqual(HW.headwayItem(h.now(72), true), { text: '2.0', label: '车距 秒', level: undefined });
         assert.strictEqual(HW.headwayItem(h.now(115), true).level, 'warn');
-        assert.deepStrictEqual(HW.headwayItem(h.now(5), true), { text: '131', label: 'GAP ft' });
+        assert.deepStrictEqual(HW.headwayItem(h.now(5), true), { text: '131', label: '车距 英尺' });
         h.fine({ qualifierEventDataFunctionFrontVehicle: 0, frontVehicleObjectID: 3, frontVehicleGapX: 70 });   // 4.4 m
         t += 100;
         h.coarse({ statusMeasurementVehicleDrivingAhead: 1, gapVehicleDrivingAhead: 4 });   // whole metres: the fine one kept
-        assert.deepStrictEqual(HW.headwayItem(h.now(0), false), { text: '4.4', label: 'GAP m' });
+        assert.deepStrictEqual(HW.headwayItem(h.now(0), false), { text: '4.4', label: '车距 米' });
         t += 3000;
         assert.strictEqual(h.now(50), null, 'stale: nobody ahead');
         h.fine({ frontVehicleObjectID: 3, frontVehicleGapX: 160 }); h.fine({ frontVehicleObjectID: 255, frontVehicleGapX: 4095 });

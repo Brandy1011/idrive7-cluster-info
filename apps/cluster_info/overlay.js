@@ -141,7 +141,7 @@ function underStrip(h) {
 /** The badge's place and size inside the map's rectangle r: { x, y, w, h, ph } on the target; ph is the panel's
  *  own height, h the layer's (with underOn, the thin kW bar's strip above the panel too: the panel stays where it
  *  was, the layer reaches up over it). */
-function badgeRect(r, where, target, extras, hasPower, underOn) {
+function badgeRect(r, where, target, extras, hasPower, underOn, off) {
     if (hasPower === undefined) hasPower = true;      // true: the kW and its bar, 'number': the kW alone, false: neither
     // the HUD's size to its map's width; on the cluster 1.3 times it (72 high), read at a glance past the wheel;
     // each extra value (a temperature) adds a column EXTRA_COL times the height wide
@@ -177,6 +177,13 @@ function badgeRect(r, where, target, extras, hasPower, underOn) {
         // never left of HUD_SPEED_CLEAR (the speed readout)
         x = Math.max(HUD_SPEED_CLEAR, hudRight - HUD_RIGHT_GAP - w);
     }
+    // the user's own offset (settings panelX / panelY, 0 = the place above, unchanged); held inside the
+    // target's scene so the panel can be moved anywhere on it but never off it
+    if (off && (off.x || off.y)) {
+        const sc = SCENES[target] || [r.x + r.w, r.y + r.h];
+        x = Math.max(0, Math.min(sc[0] - w, x + (Math.round(off.x) || 0)));
+        y = Math.max(0, Math.min(sc[1] - h, y + (Math.round(off.y) || 0)));
+    }
     return { x, y, w, h, ph };
 }
 
@@ -202,11 +209,11 @@ function gapRect(r, target, panelTop, avoid) {
 }
 
 /** The space any panel at the bottom of the map can take on a target (whatever its items): { x, y, w, h }. */
-function panelSpan(r, target) {
+function panelSpan(r, target, off) {
     if (!r) return null;
     let x0 = Infinity, y0 = Infinity, x1 = 0, y1 = 0;
     [0, 1, 2, 3, 4].forEach((n) => [true, false].forEach((pw) => {
-        const b = badgeRect(r, 'bottom', target, n, pw, target === 'hud');
+        const b = badgeRect(r, 'bottom', target, n, pw, target === 'hud', off);
         x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h);
     }));
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
@@ -380,6 +387,9 @@ function startOverlay(ctx, lv, opts) {
     const statusPath = opts.statusPath || STATUS;
     const now = opts.now || Date.now;
     const where = () => (settings.get('show') === 'off' ? 'off' : settings.get('place') || 'bottom');
+    // the user's panel offset from its top/bottom place (settings panelX / panelY; read every tick, so a
+    // change moves the layer at once - layer() keys on x,y and rebuilds it)
+    const panelOff = () => ({ x: Number(settings.get('panelX')) || 0, y: Number(settings.get('panelY')) || 0 });
     // 'map': on the display the Waze map is on, while it shows; 'hud': on the HUD whenever there is something to show
     const onHud = () => settings.get('show') === 'hud';
     /** Where the badge goes now: { target, pct } (the map's place it sits in), null for nowhere. */
@@ -438,7 +448,7 @@ function startOverlay(ctx, lv, opts) {
         const pl = place();
         const r = pl && mapRect(pl.target, pl.pct, pl.hx, pl.hy);
         if (!r) return 0;
-        const b = badgeRect(r, where(), pl.target, nExtras, hasPower, !!(lv.underOn && lv.underOn(pl.target)));
+        const b = badgeRect(r, where(), pl.target, nExtras, hasPower, !!(lv.underOn && lv.underOn(pl.target)), panelOff());
         const key = [pl.target, b.x, b.y, b.w, b.h, b.ph].join(',');
         if (key === geo && ref) return ref;
         if (!client()) return 0;
@@ -580,7 +590,7 @@ function startOverlay(ctx, lv, opts) {
         tgs.forEach((tg) => {
             const panelTop = where() === 'top' && (tg === 'hud' ? !!place() && place().target === 'hud' : !!place() && place().target === tg);
             const mr = mapRect(tg, map.pct, map.hx, map.hy);
-            const b = gapRect(mr, tg, panelTop, panelSpan(mr, tg));
+            const b = gapRect(mr, tg, panelTop, panelSpan(mr, tg, panelOff()));
             if (!b) return;
             const geo = [b.x, b.y, b.w, b.h].join(',');
             let g = gaps[tg];
