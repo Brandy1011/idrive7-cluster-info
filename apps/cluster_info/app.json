@@ -1,8 +1,8 @@
 {
   "id": "cluster_info",
   "title": "仪表小面板",
-  "description": "仪表地图或 HUD 上的小面板，最多显示四个实时数值（电池功率、电量、电池/机油/冷却液温度、与前车距离），另有跟车距离组件和 HUD 转向箭头",
-  "version": "1.8.302",
+  "description": "仪表地图或 HUD 上的小面板，最多显示四个实时数值（电池功率、电量、电池/机油/冷却液温度、与前车距离），另有跟车距离组件、方向盘加热指示和 HUD 转向箭头",
+  "version": "1.9.101",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9E",
@@ -36,6 +36,9 @@
     "de.bmw.dass.GapVehicleAhead": {
       "GapVehicleDrivingAhead": "s",
       "DataFrontVehicle": "s"
+    },
+    "de.bmw.body.steeringwheelcomfort.SteeringWheelClimate": {
+      "heatingState": "rs"
     }
   },
   "screens": [
@@ -513,6 +516,22 @@
         [
           "off",
           "关"
+        ]
+      ]
+    },
+    {
+      "key": "wheelTelltale",
+      "label": "Heated steering wheel telltale (beside the panel)",
+      "type": "choice",
+      "default": "on",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
         ]
       ]
     },
