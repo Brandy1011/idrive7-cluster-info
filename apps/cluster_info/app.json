@@ -2,7 +2,7 @@
   "id": "cluster_info",
   "title": "仪表小面板",
   "description": "仪表地图或 HUD 上的小面板，最多显示四个实时数值（电池功率、电量、电池/机油/冷却液温度、与前车距离），另有跟车距离组件、方向盘加热指示和 HUD 转向箭头",
-  "version": "1.9.101",
+  "version": "1.9.102",
   "startType": "autostart",
   "vendor": "custom",
   "loggingId": "OA9E",
@@ -521,17 +521,17 @@
     },
     {
       "key": "wheelTelltale",
-      "label": "Heated steering wheel telltale (beside the panel)",
+      "label": "方向盘加热指示",
       "type": "choice",
       "default": "on",
       "options": [
         [
           "on",
-          "On"
+          "开"
         ],
         [
           "off",
-          "Off"
+          "关"
         ]
       ]
     },
